@@ -1,0 +1,942 @@
+# MASTER AI PROMPT
+# PROJECT: GOOGLE MEET – VIDEO CONFERENCING WEB APPLICATION
+
+## 1. PROJECT INSTRUCTIONS
+
+You are a senior full-stack PHP developer and frontend developer.
+
+Your task is to develop a complete, functional web-based video conferencing application similar to the provided Google Meet reference project.
+
+The objective is to recreate the existing project's interface, layout, design, features, interactions, and technical implementation as closely as possible.
+
+IMPORTANT REQUIREMENTS:
+
+1. Follow the exact project requirements described in this prompt.
+2. Do not introduce additional features or modules.
+3. Do not remove any of the specified existing features.
+4. Do not replace functional features with static buttons or demonstration screens.
+5. Every button, menu, control, modal and interaction must work.
+6. Implement actual real-time video and audio communication using WebRTC.
+7. Maintain the Google Meet-inspired dark interface and visual appearance.
+8. Ensure the application works on XAMPP localhost and can be deployed to PHP shared hosting.
+9. Do not create an administrator dashboard, registration system, login system or database management module.
+10. Do not use unnecessary frameworks or external backend services.
+
+The final result must be a complete working web application, not a UI prototype.
+
+---
+
+## 2. PROJECT TECHNOLOGY STACK
+
+Use the following technologies:
+
+**Frontend**
+- HTML5
+- CSS3
+- Vanilla JavaScript
+- SVG icons
+- Responsive web design
+
+**Backend**
+- PHP 8.0 or above
+- PHP JSON API endpoints
+- JSON file-based room storage
+
+**Communication**
+- WebRTC Peer-to-Peer (P2P)
+- JavaScript RTCPeerConnection
+- WebRTC SDP Offer/Answer
+- ICE Candidate Exchange
+- HTTP Polling Signaling
+- Fetch API
+
+**Browser APIs**
+- MediaDevices API
+- getUserMedia()
+- getDisplayMedia()
+- MediaRecorder API
+- Web Audio API
+- SpeechRecognition API
+- Clipboard API
+- Picture-in-Picture API
+- Fullscreen API
+- LocalStorage API
+
+**Storage**
+- JSON files
+- Browser LocalStorage for user display name
+
+IMPORTANT:
+- Do not use MySQL.
+- Do not use Laravel.
+- Do not use CodeIgniter.
+- Do not use React.
+- Do not use Vue.js.
+- Do not use Angular.
+- Do not use Node.js.
+- Do not use WebSocket servers.
+- Do not use external video conferencing services.
+- Do not use third-party meeting SDKs.
+
+The application must use PHP, JavaScript, WebRTC and JSON file storage.
+
+---
+
+## 3. PROJECT STRUCTURE
+
+Create the following project structure:
+
+GoogleMeet/
+│
+├── index.php
+├── room.php
+│
+├── api/
+│   ├── room.php
+│   └── signal.php
+│
+├── assets/
+│   ├── css/
+│   │   └── style.css
+│   │
+│   └── js/
+│       ├── app.js
+│       ├── settings.js
+│       ├── signaling.js
+│       └── webrtc.js
+│
+└── data/
+    └── rooms/
+        └── [meeting-code].json
+
+Maintain the separation of responsibilities between PHP pages, CSS, JavaScript modules and API endpoints.
+
+Do not unnecessarily combine all source code into one PHP file.
+
+---
+
+# 4. MODULE 01 – HOME PAGE
+
+File: index.php
+
+Develop the main landing page with a Google Meet-inspired interface.
+
+### 4.1 Navigation Bar
+
+Include:
+- Application logo and Google Meet-style branding.
+- Current date and time display.
+- Help and support icon.
+- Settings button.
+- User profile button.
+
+### 4.2 User Profile
+
+Provide a profile dropdown containing:
+- User avatar with initial.
+- User display name.
+- Editable display name.
+- Save Name button.
+
+Use LocalStorage to retain the user's display name between visits.
+
+Default display name: Google User.
+
+### 4.3 Main Hero Section
+
+Display the main heading:
+
+"Video calls and meetings for everyone"
+
+Include:
+- Short descriptive subtitle.
+- New Meeting button.
+- Meeting code input field.
+- Join Meeting button.
+
+### 4.4 New Meeting Menu
+
+When clicking New Meeting, display the following options:
+
+1. Create a meeting for later.
+2. Start an instant meeting.
+
+**Create a meeting for later:**
+- Generate a new meeting room.
+- Generate a unique meeting code.
+- Display the meeting joining link.
+- Allow users to copy the meeting link.
+- Provide a close button.
+
+**Start an instant meeting:**
+- Generate a new meeting room.
+- Redirect directly to the meeting room page.
+
+### 4.5 Join Meeting
+
+Allow users to join an existing meeting using:
+- Meeting code.
+- Meeting URL.
+
+Meeting code input must support automatic formatting in the following structure:
+
+xxx-xxxx-xxx
+
+Validate the meeting code through the PHP room API.
+
+If the meeting is valid, redirect the user to the meeting room.
+
+### 4.6 Home Page Carousel
+
+Include the promotional information carousel shown in the reference interface.
+
+Provide:
+- Previous button.
+- Next button.
+- Slide indicators.
+- Automatic slide rotation.
+- Pause automatic rotation when the mouse hovers over the carousel.
+
+### 4.7 Help Menu
+
+Include the existing help dropdown:
+- Keyboard shortcuts.
+- Report feedback.
+
+Implement the corresponding existing interface interactions.
+
+### 4.8 Landing Page Settings
+
+Provide the settings modal with three tabs:
+
+**Audio**
+- Microphone selection.
+- Speaker selection.
+- Microphone level indicator.
+- Test speaker button.
+
+**Video**
+- Camera selection.
+- Live camera preview.
+
+**General**
+- Keyboard shortcuts information.
+
+---
+
+# 5. MODULE 02 – MEETING LOBBY
+
+File: room.php
+
+When a user opens a meeting link, display the meeting lobby before entering the meeting.
+
+The lobby must include:
+
+### 5.1 Camera Preview
+
+- Display the local webcam preview.
+- Allow users to enable or disable the camera.
+- Show a camera-off state when disabled.
+
+### 5.2 Microphone Controls
+
+- Enable or disable the microphone.
+- Display the current microphone state.
+
+### 5.3 User Display Name
+
+Allow the participant to enter their display name before joining.
+
+### 5.4 Lobby Settings
+
+Provide access to the same Audio, Video and General settings modal.
+
+### 5.5 Join Meeting
+
+Provide:
+- Join button.
+- Present Now button.
+
+Join button:
+- Enter the meeting with the selected microphone and camera settings.
+
+Present Now:
+- Enter the meeting and start screen sharing directly.
+
+---
+
+# 6. MODULE 03 – VIDEO CONFERENCE ROOM
+
+This is the main meeting interface.
+
+Recreate the Google Meet-inspired dark meeting interface.
+
+### 6.1 Video Grid
+
+Display:
+- Local participant video.
+- Remote participant videos.
+- Participant names.
+- Microphone status indicators.
+- Camera-off participant placeholders.
+
+The video grid must dynamically adjust according to the number of participants.
+
+Support:
+- Responsive video tile layout.
+- Local video preview.
+- Remote video streams.
+- Active speaker highlighting.
+- Video tile pinning.
+- Picture-in-Picture.
+- Fullscreen video.
+
+Use actual WebRTC remote streams.
+
+Do not use sample videos as a replacement for real participant video.
+
+### 6.2 Bottom Meeting Control Bar
+
+Implement the following controls:
+
+1. Microphone toggle.
+2. Camera toggle.
+3. Live captions toggle.
+4. Emoji reactions.
+5. Screen sharing.
+6. Raise hand.
+7. Meeting recording.
+8. Settings.
+9. Leave meeting.
+
+All controls must have working interactions and appropriate visual states.
+
+### 6.3 Microphone Control
+
+- Turn microphone on.
+- Turn microphone off.
+- Update microphone icon and button appearance.
+- Synchronize microphone state with other participants.
+
+Keyboard shortcut:
+
+Ctrl + D
+
+### 6.4 Camera Control
+
+- Turn camera on.
+- Turn camera off.
+- Update camera icon and participant video display.
+- Synchronize camera state.
+
+Keyboard shortcut:
+
+Ctrl + E
+
+### 6.5 Live Captions
+
+Implement live speech captions using the browser SpeechRecognition API where supported.
+
+Requirements:
+- Enable and disable captions.
+- Recognize speech from the local microphone.
+- Display recognized text.
+- Broadcast caption events to other meeting participants.
+- Display speaker name with caption text.
+
+Keyboard shortcut:
+
+C
+
+### 6.6 Emoji Reactions
+
+Provide a reaction popup containing:
+
+- Love.
+- Thumbs up.
+- Celebrate.
+- Applause.
+- Laugh.
+- Surprised.
+- Sad.
+- Thinking.
+- Thumbs down.
+
+When a participant selects a reaction:
+- Broadcast the reaction to other participants.
+- Display an animated emoji reaction.
+- Show the sender's name.
+
+### 6.7 Screen Sharing
+
+Implement actual screen sharing using:
+
+navigator.mediaDevices.getDisplayMedia()
+
+Requirements:
+- Share the entire screen, application window or browser tab according to browser support.
+- Display the shared screen in the meeting video grid.
+- Notify other participants when screen sharing starts or stops.
+- Restore the camera video when screen sharing ends.
+- Handle browser screen-sharing termination.
+
+### 6.8 Raise Hand
+
+- Allow participants to raise their hands.
+- Allow participants to lower their hands.
+- Synchronize hand status with other participants.
+- Display a raised-hand indicator in the participant list and video tile.
+
+### 6.9 Meeting Recording
+
+Implement browser-based recording using MediaRecorder API.
+
+Requirements:
+- Start recording.
+- Stop recording.
+- Display the REC recording indicator.
+- Record the active local camera or screen-sharing stream together with available local audio.
+- Generate a downloadable WebM recording when recording stops.
+
+Recording must work using browser-supported MediaRecorder functionality.
+
+### 6.10 Meeting Settings
+
+Open the existing settings modal.
+
+Provide three tabs:
+
+Audio:
+- Microphone selection.
+- Speaker selection.
+- Microphone level indicator.
+- Test speaker.
+
+Video:
+- Camera selection.
+- Live camera preview.
+
+General:
+- Keyboard shortcuts.
+
+Allow device switching during a meeting and apply the selected device to the active media connection.
+
+---
+
+# 7. MODULE 04 – MEETING INFORMATION DRAWER
+
+Provide a right-side information drawer.
+
+Title:
+
+Meeting details
+
+Include:
+
+- Joining information.
+- Meeting URL.
+- Copy joining link button.
+- Meeting code.
+- Instructions for sharing the meeting code.
+
+Allow users to close the drawer.
+
+---
+
+# 8. MODULE 05 – PARTICIPANT MANAGEMENT
+
+Provide a People drawer.
+
+Include:
+
+- People heading.
+- Add others (Copy link) button.
+- Search for people input.
+- In Call participant list.
+- Participant count badge.
+
+Display each participant's:
+- Display name.
+- Avatar or initials.
+- Microphone status.
+- Raised-hand status where applicable.
+
+The participant list must update when users join or leave the meeting.
+
+Provide live participant search filtering.
+
+---
+
+# 9. MODULE 06 – IN-CALL CHAT
+
+Provide an In-call messages drawer.
+
+Include:
+- Chat messages list.
+- Message input.
+- Send button.
+- Unread message count.
+- Quick emoji buttons.
+
+Quick emojis:
+
+👍 👏 ❤️ 🎉 😂 👋
+
+Requirements:
+- Send messages to everyone in the meeting.
+- Display sender name.
+- Display message time.
+- Display local and remote messages differently.
+- Update unread message count.
+- Play notification sound for incoming messages.
+- Show an empty state when there are no messages.
+
+Messages are temporary and are not stored as permanent chat history.
+
+---
+
+# 10. MODULE 07 – MEETING EXIT SCREEN
+
+When a participant clicks Leave Meeting:
+
+- Stop active microphone and camera tracks.
+- Stop screen sharing.
+- Close WebRTC peer connections.
+- Stop signaling polling.
+- Notify the server that the participant has left.
+- Display the post-meeting screen.
+
+Display:
+
+"You left the meeting"
+
+Provide:
+
+1. Rejoin button.
+2. Return to home screen button.
+3. Audio and video quality feedback.
+
+### Feedback
+
+Display five selectable rating stars:
+
+1. Very Poor
+2. Poor
+3. Average
+4. Good
+5. Excellent
+
+After selecting a rating, display:
+
+"Thank you for your feedback!"
+
+Also include the automatic return countdown starting from 60 seconds.
+
+---
+
+# 11. MODULE 08 – REAL-TIME WEBRTC COMMUNICATION
+
+This is an essential part of the project.
+
+File: assets/js/webrtc.js
+
+Implement actual peer-to-peer video and audio communication.
+
+Use:
+- RTCPeerConnection.
+- RTCSessionDescription.
+- RTCIceCandidate.
+- MediaStream.
+- getUserMedia().
+- getDisplayMedia().
+
+### 11.1 WebRTC Connection
+
+Use P2P mesh connections between meeting participants.
+
+Each participant must establish a connection with the other participants.
+
+### 11.2 STUN Configuration
+
+Use the following STUN servers:
+
+- stun:stun.l.google.com:19302
+- stun:stun1.l.google.com:19302
+- stun:stun2.l.google.com:19302
+
+### 11.3 Connection Negotiation
+
+Implement:
+- SDP offer creation.
+- SDP answer creation.
+- ICE candidate exchange.
+- Remote stream handling.
+- Connection cleanup.
+- Offer collision handling.
+- Camera and microphone track replacement.
+
+### 11.4 Media Management
+
+Handle:
+- Audio and video tracks.
+- Microphone toggling.
+- Camera toggling.
+- Camera switching.
+- Microphone switching.
+- Screen-sharing track replacement.
+- Remote audio and video streams.
+
+### 11.5 Active Speaker Detection
+
+Use Web Audio API analyser functionality to detect speaking activity and highlight the active speaker.
+
+---
+
+# 12. MODULE 09 – PHP ROOM MANAGEMENT API
+
+File: api/room.php
+
+Implement the PHP meeting room API.
+
+Supported actions:
+
+### Create Room
+
+- Generate a unique random meeting code.
+- Create a JSON room file.
+- Initialize participants, signals and events.
+- Return meeting code and room URL.
+
+### Validate Room
+
+- Accept meeting code or normalized meeting code.
+- Validate room code.
+- Return the meeting joining URL.
+- Support creating a room file when a valid room code is used but its file does not yet exist, matching the reference implementation.
+
+### Meeting Code
+
+Use the following format:
+
+xxx-xxxx-xxx
+
+Use lowercase alphanumeric characters.
+
+---
+
+# 13. MODULE 10 – PHP SIGNALING API
+
+File: api/signal.php
+
+Implement HTTP polling-based signaling.
+
+Use JSON requests and JSON responses.
+
+Support these actions:
+
+### 13.1 Join
+
+- Register participant.
+- Save participant name.
+- Save microphone and camera states.
+- Initialize participant signaling queue.
+- Broadcast user_joined event.
+
+### 13.2 Heartbeat
+
+- Update participant lastSeen timestamp.
+- Update microphone state.
+- Update camera state.
+- Update screen-sharing state.
+- Update raised-hand state.
+- Return participant information.
+- Return pending WebRTC signals.
+- Return new meeting events.
+- Clear fetched signaling messages.
+
+### 13.3 Send Signal
+
+Transmit WebRTC signaling information to the intended participant.
+
+Support SDP offers, SDP answers and ICE candidates.
+
+### 13.4 Send Event
+
+Broadcast meeting events:
+
+- Chat.
+- Reaction.
+- Hand raise.
+- Caption.
+- Screen sharing.
+
+### 13.5 Leave
+
+- Remove participant.
+- Remove associated signaling queue.
+- Broadcast user_left event.
+
+### 13.6 Participant Cleanup
+
+Implement stale participant cleanup.
+
+Remove participants that have not sent a heartbeat for more than 15 seconds.
+
+Use PHP file locking when reading and writing meeting JSON files to prevent concurrent write conflicts.
+
+Maintain the event history limit and signaling queue behavior.
+
+---
+
+# 14. MODULE 11 – JAVASCRIPT SIGNALING CLIENT
+
+File: assets/js/signaling.js
+
+Create the MeetSignaling JavaScript class.
+
+Implement:
+
+- Join meeting.
+- Start polling.
+- Heartbeat synchronization.
+- Receive WebRTC signals.
+- Send WebRTC signals.
+- Receive participant updates.
+- Receive meeting events.
+- Send chat messages.
+- Send reactions.
+- Send captions.
+- Synchronize raised-hand status.
+- Notify participant joining and leaving.
+- Leave meeting and stop polling.
+
+Use HTTP polling with a default interval of approximately 750 milliseconds.
+
+Implement event deduplication to prevent repeated processing.
+
+---
+
+# 15. MODULE 12 – SETTINGS CONTROLLER
+
+File: assets/js/settings.js
+
+Create the MeetSettingsModal JavaScript class.
+
+Implement:
+
+- Open and close settings modal.
+- Audio tab.
+- Video tab.
+- General tab.
+- Microphone enumeration.
+- Speaker enumeration.
+- Camera enumeration.
+- Microphone testing.
+- Microphone level meter.
+- Speaker test sound.
+- Camera preview.
+- Device switching.
+- Proper release of temporary audio and video streams.
+
+The same settings controller must work on the home page, meeting lobby and active meeting page.
+
+---
+
+# 16. UI AND DESIGN REQUIREMENTS
+
+Use the same visual design style throughout the application.
+
+Design characteristics:
+
+- Google Meet-inspired interface.
+- Dark background.
+- Dark charcoal panels.
+- Google-style blue accent colors.
+- Rounded buttons.
+- Rounded video tiles.
+- Modern typography.
+- SVG icons.
+- Smooth transitions.
+- Subtle hover effects.
+- Floating reaction popup.
+- Right-side sliding drawers.
+- Modal dialogs.
+- Responsive layout.
+
+The meeting interface must prioritize the video grid and bottom control bar.
+
+Ensure the design works on:
+- Desktop computers.
+- Laptop screens.
+- Tablets.
+- Mobile browsers.
+
+Do not redesign the application into an unrelated dashboard layout.
+
+---
+
+# 17. DEVELOPMENT RULES
+
+Follow these rules throughout development:
+
+1. Write complete and functional source code.
+2. Do not use placeholder functionality.
+3. Do not leave unfinished buttons.
+4. Do not use fake participant streams to simulate successful WebRTC connections.
+5. Do not replace actual WebRTC with pre-recorded videos.
+6. Use PHP JSON APIs for room and signaling operations.
+7. Use JSON files for meeting room storage.
+8. Separate frontend, backend and JavaScript responsibilities.
+9. Use proper error handling.
+10. Escape user-generated HTML output.
+11. Validate incoming API requests.
+12. Ensure meeting codes are sanitized.
+13. Ensure multiple participants can join the same meeting.
+14. Ensure participants can communicate in real time.
+15. Ensure all media tracks and peer connections are properly cleaned up.
+16. Do not add authentication or registration.
+17. Do not add an administrator dashboard.
+18. Do not add MySQL or additional storage systems.
+19. Do not add features that are not specified in this prompt.
+20. Follow the original project's feature scope.
+
+---
+
+# 18. TESTING REQUIREMENTS
+
+After completing development, test the entire application.
+
+### Home Page
+- Open landing page.
+- Save user display name.
+- Create a meeting for later.
+- Start an instant meeting.
+- Copy meeting link.
+- Join using meeting code.
+- Join using meeting URL.
+- Open settings.
+
+### Meeting Lobby
+- Allow camera permission.
+- Allow microphone permission.
+- Test camera preview.
+- Toggle microphone.
+- Toggle camera.
+- Enter display name.
+- Join meeting.
+- Present Now.
+
+### Video Conference
+- Join using two separate browser sessions.
+- Verify actual video transmission.
+- Verify actual audio transmission.
+- Toggle microphone.
+- Toggle camera.
+- Switch microphone and camera devices.
+- Share screen.
+- Stop screen sharing.
+- Send emoji reactions.
+- Raise and lower hand.
+- Send chat messages.
+- Display participants.
+- Search participants.
+- Test live captions where browser support is available.
+- Start and stop recording.
+- Download WebM recording.
+- Test video tile pinning.
+- Test Picture-in-Picture.
+- Test fullscreen.
+- Open and close all drawers.
+- Test keyboard shortcuts.
+
+### Meeting Exit
+- Leave meeting.
+- Verify participant removal.
+- Rejoin meeting.
+- Return to home page.
+- Test feedback stars.
+- Test automatic return countdown.
+
+### Backend
+- Verify meeting code generation.
+- Verify JSON room creation.
+- Verify room validation.
+- Verify participant heartbeat.
+- Verify signaling exchange.
+- Verify event synchronization.
+- Verify stale participant cleanup.
+- Verify concurrent JSON file access.
+
+Fix all discovered errors before considering the project complete.
+
+---
+
+# 19. DEPLOYMENT REQUIREMENTS
+
+The completed project must support:
+
+**Local Development**
+- Windows 10 / Windows 11.
+- XAMPP.
+- Apache.
+- PHP 8 or above.
+
+Local project directory:
+
+C:\xampp\htdocs\GoogleMeet\
+
+Local URL:
+
+http://localhost/GoogleMeet/
+
+**Online Deployment**
+- PHP shared hosting.
+- cPanel.
+- Apache hosting.
+- HTTPS-enabled domain.
+
+Important:
+- Browser camera and microphone access require a secure context, normally HTTPS for online deployment.
+- Configure writable permissions for data/rooms/.
+- Ensure PHP can create, read and update JSON room files.
+- The hosting environment must support the required PHP functions and WebRTC signaling requests.
+
+---
+
+# 20. FINAL DELIVERY
+
+Deliver the complete working project with the following files:
+
+- index.php
+- room.php
+- api/room.php
+- api/signal.php
+- assets/css/style.css
+- assets/js/app.js
+- assets/js/settings.js
+- assets/js/signaling.js
+- assets/js/webrtc.js
+- data/rooms/
+
+Final requirements:
+
+1. All pages must be fully implemented.
+2. All specified modules must be functional.
+3. The UI must closely follow the Google Meet reference design.
+4. Real-time video and audio must work between separate browser sessions.
+5. Meeting links must work correctly.
+6. All PHP APIs must return valid JSON responses.
+7. The project must run on XAMPP.
+8. The project must be suitable for cPanel deployment.
+9. Provide the complete source code.
+10. Provide a ZIP package of the completed project.
+
+**MOST IMPORTANT FINAL INSTRUCTION:**
+
+This assignment is a recreation of an existing Google Meet-style application.
+
+Do not invent, expand, improve with new modules, or introduce additional functionality.
+
+Your responsibility is to reproduce the specified existing project as accurately as possible, including its user interface, page structure, features, interactions, WebRTC communication and PHP JSON signaling architecture.
+
+Prioritize completeness, functional correctness and similarity to the reference project over adding anything new.
